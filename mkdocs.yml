@@ -38,8 +38,13 @@ theme:
   announcement: >-
     <strong>Beta:</strong> This is a student-led, non-commercial cybersecurity awareness project. Data and features are still in development.
 
+  
 extra_css:
   - assets/css/main.css
+  - https://unpkg.com/leaflet@1.9.4/dist/leaflet.css
+extra_javascript:
+  - https://unpkg.com/leaflet@1.9.4/dist/leaflet.js
+  - https://cdn.jsdelivr.net/npm/chart.js
 
 nav:
   - Home: index.md
