@@ -16,7 +16,7 @@
 body{
     background-color: var(--bg-color);
     color: var(--text-color);
-    font-family: 'Manrope' system-ui, sans-serif;
+    font-family: 'Manrope', system-ui, sans-serif;
     line-height: 1.6;
     transition: background-color 0.3s ease, color 0.3s ease;
 }
@@ -95,11 +95,11 @@ a:hover, a:focus{
 .md-content{
     background-color: var(--bg-color);
 }
-.md-typeset.admonition.note{
-    border-left: var(--accent-color);
+.md-typeset .admonition.note{
+    border-left: 0.3rem solid var(--accent-color);
     background-color: rgba(133,87,58,0.1);
 }
-.md-typeset.admonition-title{
+.md-typeset .admonition-title{
     color: var(--pupil-color);
     font-weight: 700;
 }
