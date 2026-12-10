@@ -38,16 +38,33 @@ export function initFilters() {
 
 // filter the raw cube data based on currentFilters
 export function getFilteredData(cubeData) {
+    if (!cubeData || cubeData.length === 0) return [];
+
+    // Calculate the cutoff date based on the selected time range
+    const now = new Date();
+    let cutoffDate = new Date();
+    
+    if (currentFilters.timeRange === '30d') {
+        cutoffDate.setDate(now.getDate() - 30);
+    } else if (currentFilters.timeRange === '90d') {
+        cutoffDate.setDate(now.getDate() - 90);
+    } 
+    // If 'all' or '24h', you can add logic here. For now, 30d/90d are standard.
+
     return cubeData.filter(row => {
-        // 1. Filter by Time Range (e.g., last 30 days)
-        // (You will need to implement date math here based on row.date)
-        
-        // 2. Filter by Region/Country
-        if (currentFilters.region !== 'all' && row.continent !== currentFilters.region) return false;
-        if (currentFilters.country !== 'all' && row.country !== currentFilters.country) return false;
+        // 1. Filter by Time Range
+        const rowDate = new Date(row.date);
+        if (rowDate < cutoffDate) return false;
+
+        // 2. Filter by Region (Continent)
+        if (currentFilters.region !== 'all' && row.continent !== currentFilters.region) {
+            return false;
+        }
         
         // 3. Filter by Category
-        if (currentFilters.category !== 'all' && row.category !== currentFilters.category) return false;
+        if (currentFilters.category !== 'all' && row.category !== currentFilters.category) {
+            return false;
+        }
 
         return true;
     });
