@@ -18,7 +18,7 @@ def fetch_cisa_key():
         return []
 
 def normalize_cisa_kev(raw_data):
-    """Converts raw CISA data into the standard EVENT_COLUMNS format."""
+    #Converts raw CISA data into the standard EVENT_COLUMNS format.
     records = []
     today_str = datetime.utcnow().strftime('%Y-%m-%d')
     
