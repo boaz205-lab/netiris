@@ -30,5 +30,19 @@ def update_rolling_history(today_aggregate_df):
     os.makedirs(HISTORY_DATA_DIR, exist_ok=True)
     history_df_filtered.to_csv(history_file, index=False)
     print(f"History updated. Total rows: {len(history_df_filtered)}")
-    
+
     return history_df_filtered
+
+def generate_public_cube(history_df):
+    #generates cube.json for website from 90 day history
+    #filter columns to only those allowed in public files
+    safe_columns = [col for col in history_df.columns if col in PUBLIC_FIELDS_ALLOWED]
+    public_df = history_df[safe_columns]
+
+    #ensure public data dir
+    os.makedirs(PUBLIC_DATA_DIR, exist_ok=True)
+
+    #save as JSON
+    output_path = os.path.join(PUBLIC_DATA_DIR, "cube.json")
+    public_cube.to_json(output_path, orient='records', indent=2)
+    print(f"Public cube saved to {output_path}")
