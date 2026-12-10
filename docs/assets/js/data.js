@@ -44,8 +44,28 @@ export async function loadAllData() {
 
 // Check if data is older than STALE_AFTER_HOURS
 function checkStaleData(summary) {
-    // TODO: Implement the stale warning logic here.
-    // Compare summary.generated_at with the current time.
-    // If it's older than STALE_AFTER_HOURS, show a warning banner to the user.
-    console.log("Stale data check: (Implement logic here based on summary.generated_at)");
+    // 1. Get the threshold from the summary file (e.g., 24 hours)
+    const staleHours = summary.stale_after_hours || 24; 
+    
+    // 2. Calculate the age of the data
+    const generatedAt = new Date(summary.generated_at).getTime();
+    const now = Date.now();
+    const ageInHours = (now - generatedAt) / (1000 * 60 * 60);
+
+    // 3. If it's older than the threshold, show the warning
+    if (ageInHours > staleHours) {
+        const warningDiv = document.createElement('div');
+        warningDiv.className = 'stale-data-warning'; // You can style this in main.css
+        warningDiv.innerHTML = `
+            <strong>⚠️ Data may be out of date.</strong> 
+            The last successful update was more than ${staleHours} hours ago. 
+            Please check the <a href="/about">GitHub Actions logs</a> for errors.
+        `;
+        
+        // Insert the warning at the top of the dashboard
+        const dashboardContainer = document.getElementById('dashboard-container');
+        if (dashboardContainer) {
+            dashboardContainer.insertBefore(warningDiv, dashboardContainer.firstChild);
+        }
+    }
 }
