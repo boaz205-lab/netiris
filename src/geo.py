@@ -6,21 +6,38 @@ import os
 # You will need to install geoip2: pip install geoip2
 import geoip2.database 
 
-from config import GEOIP_DB_PATH, AFRICAN_COUNTRY_CODES, CONTINENTS
+from config import GEOIP_DB_PATH
+
+# 1. The "Bridge" Dictionary
+# Since the Country DB doesn't give us coordinates or continents, 
+# we map the 2-letter code to the data our dashboard needs.
+# (Expand this list to include all 54 African countries + major global ones)
+COUNTRY_DATA_LOOKUP = {
+    'KE': {'continent': 'Africa', 'lat': -0.0236, 'lng': 37.9062},
+    'NG': {'continent': 'Africa', 'lat': 9.0820, 'lng': 8.6753},
+    'ZA': {'continent': 'Africa', 'lat': -30.5595, 'lng': 22.9375},
+    'EG': {'continent': 'Africa', 'lat': 26.8206, 'lng': 30.8025},
+    'GH': {'continent': 'Africa', 'lat': 7.9465, 'lng': -1.0232},
+    'US': {'continent': 'North America', 'lat': 37.0902, 'lng': -95.7129},
+    'CN': {'continent': 'Asia', 'lat': 35.8617, 'lng': 104.1954},
+    'RU': {'continent': 'Europe', 'lat': 61.5240, 'lng': 105.3188},
+    'GB': {'continent': 'Europe', 'lat': 55.3781, 'lng': -3.4360},
+    'IN': {'continent': 'Asia', 'lat': 20.5937, 'lng': 78.9629}
+    # TODO: Add the rest of the African countries here!
+}
 
 def enrich_with_location(df):
     """
-    Reads the local GeoIP database and adds country/continent/lat/lng 
+    Reads the local GeoIP Country database and adds country/continent/lat/lng 
     to rows where indicator_type is 'ip'.
     """
     if df.empty or not os.path.exists(GEOIP_DB_PATH):
         logging.error("GeoIP database not found or dataframe is empty. Skipping geolocation.")
         return df
 
-    logging.info("Starting geolocation enrichment...")
+    logging.info("Starting geolocation enrichment (Country DB)...")
     
     # Initialize the GeoIP reader
-    # Note: In a production app, you'd use a context manager (with) to ensure it closes.
     reader = geoip2.database.Reader(GEOIP_DB_PATH)
 
     def get_geo_info(row):
@@ -38,22 +55,29 @@ def enrich_with_location(df):
         except ValueError:
             return row # Invalid IP format
 
-        # 2. Query the local database
+        # 2. Query the local database using .country() instead of .city()
         try:
-            response = reader.city(ip_str)
+            response = reader.country(ip_str)
             
-            # Extract data safely
+            # Extract the country code safely
             country_code = response.country.iso_code if response.country.iso_code else None
-            continent = response.continent.code if response.continent.code else None
-            lat = response.location.latitude if response.location.latitude else None
-            lng = response.location.longitude if response.location.longitude else None
 
-            # Update the row
-            row['src_country'] = country_code
-            row['src_continent'] = continent
-            row['src_lat'] = lat
-            row['src_lng'] = lng
-
+            if country_code:
+                # 3. Look up the extra data in our dictionary
+                lookup = COUNTRY_DATA_LOOKUP.get(country_code, None)
+                
+                if lookup:
+                    row['src_country'] = country_code
+                    row['src_continent'] = lookup['continent']
+                    row['src_lat'] = lookup['lat']
+                    row['src_lng'] = lookup['lng']
+                else:
+                    # We found the country, but it's not in our dictionary yet
+                    row['src_country'] = country_code
+                    row['src_continent'] = 'Unknown'
+                    row['src_lat'] = None
+                    row['src_lng'] = None
+                    
         except geoip2.errors.AddressNotFoundError:
             # IP is valid but not in the database
             pass
@@ -63,7 +87,6 @@ def enrich_with_location(df):
         return row
 
     # Apply the function row by row. 
-    # (Note: For massive datasets, pandas apply is slow. For <100k rows, it's fine for R2).
     df = df.apply(get_geo_info, axis=1)
     
     # Close the database reader to free up memory
