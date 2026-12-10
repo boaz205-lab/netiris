@@ -1,0 +1,15 @@
+sources:
+  - name: abusech_urlhaus
+    enabled: true
+    type: csv
+    url: "https://urlhaus.abuse.ch/downloads/csv_recent/"
+    
+  - name: cisa_kev
+    enabled: true
+    type: json
+    url: "https://www.cisa.gov/sites/default/files/feeds/known_exploited_vulnerabilities.json"
+    
+  - name: malwarebazaar
+    enabled: true
+    type: api
+    url: "https://mb-api.abuse.ch/api/v1/"
