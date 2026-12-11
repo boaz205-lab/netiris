@@ -2,11 +2,11 @@
 title: NetIris - 
 ---
 
-## Providing intel on cybersecurity risks across African continent and third world countries
+## Cybersecurity awareness and threat data for Africa
 
 Welcome to **NetIris**, your overview of everything cybersecurity.
 
-As digital adoption grows, especially in mobile money and social media, cyber risks aren't left behind. NetIris provides plain-language guides and aggregated threat data to help you understand these threats and protect yourself.
+NetIris provides plain-language safety guides and an aggregated dashboard of public cyber threat intelligence to help people understand online risks.
 
 ---
 
@@ -14,21 +14,15 @@ As digital adoption grows, especially in mobile money and social media, cyber ri
 
 ---
 
-Read plain-language guides on how to spot scams, secure your mobile money, and protect your accounts. No technical jargon.
+Read practical guides on how to spot scams, secure mobile money, and protect accounts.
 
-- [Go to the Wiki](wiki/phishing.md)
+- [Read the phishing guide](wiki/phishing.md)
 
 ---
 
 Explore the threat dashboard and recent security data.
 
-- [Open the Dashboard](docs/dashboard.md)
-
----
-
-Learn about network security and download our educational command-line scanner to test your own systems safely.
-
-- [Learn about the scanner](scanner.md)
+- [Open the Dashboard](dashboard.md)
 
 ---
 
@@ -44,6 +38,6 @@ Cybersecurity information is often for large corporations or advanced profession
 
 ---
 
-_Project status:**Public Beta**_
+_Project status: **Public Beta — preparing Release 2**_
 
-_Netiris is in its **Release 1(Public Beta)** phase. The site is actively under development._
+_The site is actively under development. Dashboard coverage and threat-feed data are limited; see the [data and privacy notes](about.md)._
