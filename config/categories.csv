@@ -1,0 +1,13 @@
+source_label,netiris_category
+malware_distribution,malware distribution
+botnet_command_server,botnet command server
+phishing,phishing
+brute_force,brute force
+scanning,scanning
+exploited_vulnerability,exploited vulnerability
+cve,exploited vulnerability
+ip,malware distribution
+domain,phishing
+url,phishing
+hash,malware distribution
+other,other
