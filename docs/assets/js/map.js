@@ -1,3 +1,4 @@
+const MIN_COUNT_TO_SHOW = 5;
 // 1. Map Configuration & Centroids
 const AFRICA_CENTROIDS = {
     'KE': { lat: -0.0236, lng: 37.9062, name: 'Kenya' },
@@ -102,7 +103,11 @@ export function drawMap(filteredData, minCount = 5) {
         }
     });
 
-    if (!filteredData || filteredData.length === 0) return;
+    const emptyState = document.getElementById('map-empty-state');
+    if (!filteredData || filteredData.length === 0) {
+        if (emptyState) emptyState.hidden = false;
+        return;
+    }
 
     // Aggregate data by country code
     const countryTotals = {};
@@ -138,4 +143,8 @@ export function drawMap(filteredData, minCount = 5) {
             `);
         }
     });
+
+    if (emptyState) {
+        emptyState.hidden = Object.keys(countryTotals).some(countryCode => AFRICA_CENTROIDS[countryCode]);
+    }
 }
