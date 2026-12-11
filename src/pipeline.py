@@ -2,13 +2,13 @@ import sys
 import os
 import logging
 import pandas as pd
-from datetime import datetime
+from datetime import datetime, timezone
 
 # Add src directory to path so imports work when running from root
 sys.path.append(os.path.dirname(os.path.abspath(__file__)))
 
 import config
-from ingest import abusech, cisa_kev # Import your fetchers
+from ingest import abusech, cisa_kev, malwarebazaar # Import your fetchers
 import normalize
 import geo
 import analyse
@@ -20,7 +20,7 @@ logging.basicConfig(
 )
 
 def run_pipeline():
-    pipeline_started_at = datetime.utcnow()
+    pipeline_started_at = datetime.now(timezone.utc)
     logging.info(f"=== PIPELINE STARTED at {pipeline_started_at} ===")
     
     run_report = {
@@ -31,71 +31,75 @@ def run_pipeline():
     }
 
     try:
-        # FETCH
-        logging.info("Step 1: Fetching data...")
-        
-        # Fetch Abuse.ch (URLhaus/MalwareBazaar)
-        raw_abusech_df = abusech.fetch_and_normalize() 
-        
-        # Fetch CISA KEV
-        raw_cisa_df = cisa_kev.fetch_and_normalize()
 
-        # Combine all fetched DataFrames
-        # Note: Ensure both return DataFrames with similar columns 
-        # before concatenation, or handle separately.
-        # For simplicity, let's assume they return standardized DFs.
-        combined_raw_df = pd.concat([raw_abusech_df, raw_cisa_df], ignore_index=True)
+        # FETCH & INITIAL NORMALIZE PER SOURCE
+
+        logging.info("Fetching data...")
         
-        run_report['fetched']['abusech'] = len(raw_abusech_df)
+        # 1. Fetch CISA KEV (Public, no key needed)
+        raw_cisa_list = cisa_kev.fetch_cisa_kev()       
+        if raw_cisa_list:                               
+            raw_cisa_df = cisa_kev.normalize_cisa_kev(raw_cisa_list) 
+        else:
+            raw_cisa_df = pd.DataFrame()                
+
+        # 2. Fetch MalwareBazaar (Requires Auth Key from .env)
+        raw_mb_df = malwarebazaar.fetch_and_normalize() 
+
+        # Combine ALL sources
+        combined_raw_df = pd.concat([raw_cisa_df, raw_mb_df], ignore_index=True)
+        
         run_report['fetched']['cisa_kev'] = len(raw_cisa_df)
+        run_report['fetched']['malwarebazaar'] = len(raw_mb_df)
         logging.info(f"Fetched total rows: {len(combined_raw_df)}")
-
+        
         if combined_raw_df.empty:
-            logging.warning("No data fetched. Stopping pipeline.")
-            return
-
-        # STEP 2: NORMALIZE
-        logging.info("Step 2: Normalizing data...")
+            raise RuntimeError("No data fetched from any source; refusing to publish an empty dashboard.")
+        
+        # NORMALIZE
+        logging.info("Normalizing data...")
         
         # Clean, map categories, validate types
         normalized_df = normalize.normalize_and_clean(combined_raw_df)
         run_report['normalized'] = len(normalized_df)
         logging.info(f"Normalized rows: {run_report['normalized']}")
+        if normalized_df.empty:
+            raise RuntimeError("No valid events remained after normalization; refusing to publish an empty dashboard.")
 
-        # STEP 3: GEOLOCATE
-        logging.info("Step 3: Geolocating IPs...")
+        # GEOLOCATE
+        logging.info("Geolocating IPs...")
         
         # Add country/continent/lat/lng
         geolocated_df = geo.enrich_with_location(normalized_df)
         run_report['geolocated'] = len(geolocated_df)
         logging.info(f"Geolocated rows: {run_report['geolocated']}")
 
-        # STEP 4: ANALYSE & SAVE
-        logging.info("Step 4: Aggregating and saving public files...")
+        # ANALYSE & SAVE
+        logging.info("Aggregating and saving public files...")
         
-        # 4a. Aggregate daily counts (Group by date, country, category, source)
+        #  Aggregate daily counts (Group by date, country, category, source)
         # This creates the "today's snapshot"
         daily_aggregates = analyse.aggregate_daily_counts(geolocated_df)
         
-        # 4b. Update Rolling History (Append today's aggregates to history CSV)
+        #  Update Rolling History (Append today's aggregates to history CSV)
         history_df = analyse.update_rolling_history(daily_aggregates)
         
-        # 4c. Generate Public Cube (From history -> cube.json)
+        #  Generate Public Cube (From history -> cube.json)
         analyse.generate_public_cube(history_df)
         
-        # 4d. Generate Summary (Headline numbers -> summary.json)
+        #  Generate Summary (Headline numbers -> summary.json)
         analyse.generate_summary(history_df)
         
         run_report['aggregated'] = len(history_df)
         logging.info(f"History updated. Total historical rows: {run_report['aggregated']}")
 
-        pipeline_finished_at = datetime.utcnow()
+        pipeline_finished_at = datetime.now(timezone.utc)
         duration = (pipeline_finished_at - pipeline_started_at).total_seconds()
-        logging.info(f"=== PIPELINE FINISHED SUCCESSFULLY in {duration:.2f}s ===")
+        logging.info(f"* PIPELINE FINISHED SUCCESSFULLY in {duration:.2f}s ===")
         logging.info(f"Run Report: {run_report}")
 
     except Exception as e:
-        logging.error(f"!!! PIPELINE FAILED: {e}", exc_info=True)
+        logging.exception(f"*!!! PIPELINE FAILED: {e}", exc_info=True)
         logging.error("Old public files in docs/data/public/ have been left unchanged.")
         sys.exit(1)
 
