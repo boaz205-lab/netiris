@@ -8,10 +8,7 @@ import geoip2.database
 
 from config import GEOIP_DB_PATH
 
-# 1. The "Bridge" Dictionary
-# Since the Country DB doesn't give us coordinates or continents, 
-# we map the 2-letter code to the data our dashboard needs.
-# (Expand this list to include all 54 African countries + major global ones)
+# Fallback continent data for country databases without continent metadata.
 COUNTRY_DATA_LOOKUP = {
     'KE': {'continent': 'Africa', 'lat': -0.0236, 'lng': 37.9062},
     'NG': {'continent': 'Africa', 'lat': 9.0820, 'lng': 8.6753},
@@ -60,23 +57,16 @@ def enrich_with_location(df):
             response = reader.country(ip_str)
             
             # Extract the country code safely
-            country_code = response.country.iso_code if response.country.iso_code else None
+            country_code = response.country.iso_code or None
 
             if country_code:
-                # 3. Look up the extra data in our dictionary
-                lookup = COUNTRY_DATA_LOOKUP.get(country_code, None)
-                
-                if lookup:
-                    row['src_country'] = country_code
-                    row['src_continent'] = lookup['continent']
-                    row['src_lat'] = lookup['lat']
-                    row['src_lng'] = lookup['lng']
-                else:
-                    # We found the country, but it's not in our dictionary yet
-                    row['src_country'] = country_code
-                    row['src_continent'] = 'Unknown'
-                    row['src_lat'] = None
-                    row['src_lng'] = None
+                lookup = COUNTRY_DATA_LOOKUP.get(country_code, {})
+                continent = response.continent.name or lookup.get('continent')
+
+                row['src_country'] = country_code
+                row['src_continent'] = continent or 'Unknown'
+                row['src_lat'] = lookup.get('lat')
+                row['src_lng'] = lookup.get('lng')
                     
         except geoip2.errors.AddressNotFoundError:
             # IP is valid but not in the database
