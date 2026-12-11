@@ -32,10 +32,15 @@ function getThemeColors() {
 // Main Draw Function
 export function drawCharts(filteredData) {
     const data = Array.isArray(filteredData) ? filteredData : [];
+    const publishableData = data.filter(row =>
+        !row.low_count && Number.isFinite(row.count)
+    );
+    const emptyState = document.getElementById('charts-empty-state');
+    if (emptyState) emptyState.hidden = publishableData.length > 0;
 
     const themeColors = getThemeColors();
-    const categoryData = aggregateBy(data, 'category');
-    const countryData = aggregateBy(data, 'country');
+    const categoryData = aggregateBy(publishableData, 'category');
+    const countryData = aggregateBy(publishableData, 'country');
 
     // --- 1. Category Bar Chart ---
     const ctxCategory = document.getElementById('chart-category');
