@@ -4,6 +4,8 @@ on:
     push:
         branches: [main]
     workflow_dispatch:
+    schedule:
+        - cron: '0 */6 * * *'
 
 permissions:
     contents: write
@@ -21,8 +23,22 @@ jobs:
                   cache: 'pip'
             
             - name: Install dependencies
-              run: pip install mkdocs-material
+              run: pip install -r requirements.txt
 
+            - name: Generate dashboard data
+              env:
+                  ABUSECH_AUTH_KEY: ${{ secrets.ABUSECH_AUTH_KEY }}
+              run: python src/pipeline.py
+
+            - name: Persist rolling history
+              run: |
+                  git config user.name "github-actions[bot]"
+                  git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+                  git add data/history/rolling_90_days.csv
+                  if ! git diff --cached --quiet; then
+                      git commit -m "Update rolling threat history"
+                      git push
+                  fi
 
             - name: Deploy to Github Pages
               run: mkdocs gh-deploy --force --clean
