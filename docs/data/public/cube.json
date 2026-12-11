@@ -1,123 +1,123 @@
 [
   {
-    "date":1789344000000,
+    "date":"2026-09-14",
     "country":"GLOBAL",
     "continent":"Global",
     "category":"other",
     "source":"cisa_kev",
-    "count":1,
+    "count":null,
     "low_count":true
   },
   {
-    "date":1789516800000,
+    "date":"2026-09-16",
     "country":"GLOBAL",
     "continent":"Global",
     "category":"other",
     "source":"cisa_kev",
-    "count":3,
+    "count":null,
     "low_count":true
   },
   {
-    "date":1789689600000,
+    "date":"2026-09-18",
     "country":"GLOBAL",
     "continent":"Global",
     "category":"other",
     "source":"cisa_kev",
-    "count":3,
+    "count":null,
     "low_count":true
   },
   {
-    "date":1789948800000,
+    "date":"2026-09-21",
     "country":"GLOBAL",
     "continent":"Global",
     "category":"other",
     "source":"cisa_kev",
-    "count":1,
+    "count":null,
     "low_count":true
   },
   {
-    "date":1790035200000,
+    "date":"2026-09-22",
     "country":"GLOBAL",
     "continent":"Global",
     "category":"other",
     "source":"cisa_kev",
-    "count":4,
+    "count":null,
     "low_count":true
   },
   {
-    "date":1790208000000,
+    "date":"2026-09-24",
     "country":"GLOBAL",
     "continent":"Global",
     "category":"other",
     "source":"cisa_kev",
-    "count":2,
+    "count":null,
     "low_count":true
   },
   {
-    "date":1790294400000,
+    "date":"2026-09-25",
     "country":"GLOBAL",
     "continent":"Global",
     "category":"other",
     "source":"cisa_kev",
-    "count":3,
+    "count":null,
     "low_count":true
   },
   {
-    "date":1790467200000,
+    "date":"2026-09-27",
     "country":"GLOBAL",
     "continent":"Global",
     "category":"other",
     "source":"cisa_kev",
-    "count":2,
+    "count":null,
     "low_count":true
   },
   {
-    "date":1790640000000,
+    "date":"2026-09-29",
     "country":"GLOBAL",
     "continent":"Global",
     "category":"other",
     "source":"cisa_kev",
-    "count":1,
+    "count":null,
     "low_count":true
   },
   {
-    "date":1790726400000,
+    "date":"2026-09-30",
     "country":"GLOBAL",
     "continent":"Global",
     "category":"other",
     "source":"cisa_kev",
-    "count":1,
+    "count":null,
     "low_count":true
   },
   {
-    "date":1790812800000,
+    "date":"2026-10-01",
     "country":"GLOBAL",
     "continent":"Global",
     "category":"other",
     "source":"cisa_kev",
-    "count":1,
+    "count":null,
     "low_count":true
   },
   {
-    "date":1790899200000,
+    "date":"2026-10-02",
     "country":"GLOBAL",
     "continent":"Global",
     "category":"other",
     "source":"cisa_kev",
-    "count":2,
+    "count":null,
     "low_count":true
   },
   {
-    "date":1791072000000,
+    "date":"2026-10-04",
     "country":"GLOBAL",
     "continent":"Global",
     "category":"other",
     "source":"cisa_kev",
-    "count":1,
+    "count":null,
     "low_count":true
   },
   {
-    "date":1791417600000,
+    "date":"2026-10-08",
     "country":"GLOBAL",
     "continent":"Global",
     "category":"other",
@@ -126,43 +126,43 @@
     "low_count":false
   },
   {
-    "date":1791849600000,
+    "date":"2026-10-13",
     "country":"GLOBAL",
     "continent":"Global",
     "category":"other",
     "source":"cisa_kev",
-    "count":2,
+    "count":null,
     "low_count":true
   },
   {
-    "date":1791936000000,
+    "date":"2026-10-14",
     "country":"GLOBAL",
     "continent":"Global",
     "category":"other",
     "source":"cisa_kev",
-    "count":4,
+    "count":null,
     "low_count":true
   },
   {
-    "date":1792022400000,
+    "date":"2026-10-15",
     "country":"GLOBAL",
     "continent":"Global",
     "category":"other",
     "source":"cisa_kev",
-    "count":1,
+    "count":null,
     "low_count":true
   },
   {
-    "date":1792108800000,
+    "date":"2026-10-16",
     "country":"GLOBAL",
     "continent":"Global",
     "category":"other",
     "source":"cisa_kev",
-    "count":2,
+    "count":null,
     "low_count":true
   },
   {
-    "date":1792454400000,
+    "date":"2026-10-20",
     "country":"GLOBAL",
     "continent":"Global",
     "category":"other",
@@ -171,97 +171,97 @@
     "low_count":false
   },
   {
-    "date":1792713600000,
+    "date":"2026-10-23",
     "country":"GLOBAL",
     "continent":"Global",
     "category":"other",
     "source":"cisa_kev",
-    "count":2,
+    "count":null,
     "low_count":true
   },
   {
-    "date":1792972800000,
+    "date":"2026-10-26",
     "country":"GLOBAL",
     "continent":"Global",
     "category":"other",
     "source":"cisa_kev",
-    "count":2,
+    "count":null,
     "low_count":true
   },
   {
-    "date":1793059200000,
+    "date":"2026-10-27",
     "country":"GLOBAL",
     "continent":"Global",
     "category":"other",
     "source":"cisa_kev",
-    "count":2,
+    "count":null,
     "low_count":true
   },
   {
-    "date":1793145600000,
+    "date":"2026-10-28",
     "country":"GLOBAL",
     "continent":"Global",
     "category":"other",
     "source":"cisa_kev",
-    "count":2,
+    "count":null,
     "low_count":true
   },
   {
-    "date":1793232000000,
+    "date":"2026-10-29",
     "country":"GLOBAL",
     "continent":"Global",
     "category":"other",
     "source":"cisa_kev",
-    "count":2,
+    "count":null,
     "low_count":true
   },
   {
-    "date":1793318400000,
+    "date":"2026-10-30",
     "country":"GLOBAL",
     "continent":"Global",
     "category":"other",
     "source":"cisa_kev",
-    "count":2,
+    "count":null,
     "low_count":true
   },
   {
-    "date":1793664000000,
+    "date":"2026-11-03",
     "country":"GLOBAL",
     "continent":"Global",
     "category":"other",
     "source":"cisa_kev",
-    "count":1,
+    "count":null,
     "low_count":true
   },
   {
-    "date":1793750400000,
+    "date":"2026-11-04",
     "country":"GLOBAL",
     "continent":"Global",
     "category":"other",
     "source":"cisa_kev",
-    "count":1,
+    "count":null,
     "low_count":true
   },
   {
-    "date":1793923200000,
+    "date":"2026-11-06",
     "country":"GLOBAL",
     "continent":"Global",
     "category":"other",
     "source":"cisa_kev",
-    "count":1,
+    "count":null,
     "low_count":true
   },
   {
-    "date":1794182400000,
+    "date":"2026-11-09",
     "country":"GLOBAL",
     "continent":"Global",
     "category":"other",
     "source":"cisa_kev",
-    "count":4,
+    "count":null,
     "low_count":true
   },
   {
-    "date":1794268800000,
+    "date":"2026-11-10",
     "country":"GLOBAL",
     "continent":"Global",
     "category":"other",
@@ -270,61 +270,61 @@
     "low_count":false
   },
   {
-    "date":1794528000000,
+    "date":"2026-11-13",
     "country":"GLOBAL",
     "continent":"Global",
     "category":"other",
     "source":"cisa_kev",
-    "count":2,
+    "count":null,
     "low_count":true
   },
   {
-    "date":1794873600000,
+    "date":"2026-11-17",
     "country":"GLOBAL",
     "continent":"Global",
     "category":"other",
     "source":"cisa_kev",
-    "count":1,
+    "count":null,
     "low_count":true
   },
   {
-    "date":1794960000000,
+    "date":"2026-11-18",
     "country":"GLOBAL",
     "continent":"Global",
     "category":"other",
     "source":"cisa_kev",
-    "count":4,
+    "count":null,
     "low_count":true
   },
   {
-    "date":1795132800000,
+    "date":"2026-11-20",
     "country":"GLOBAL",
     "continent":"Global",
     "category":"other",
     "source":"cisa_kev",
-    "count":4,
+    "count":null,
     "low_count":true
   },
   {
-    "date":1795392000000,
+    "date":"2026-11-23",
     "country":"GLOBAL",
     "continent":"Global",
     "category":"other",
     "source":"cisa_kev",
-    "count":2,
+    "count":null,
     "low_count":true
   },
   {
-    "date":1795478400000,
+    "date":"2026-11-24",
     "country":"GLOBAL",
     "continent":"Global",
     "category":"other",
     "source":"cisa_kev",
-    "count":3,
+    "count":null,
     "low_count":true
   },
   {
-    "date":1795564800000,
+    "date":"2026-11-25",
     "country":"GLOBAL",
     "continent":"Global",
     "category":"other",
@@ -333,52 +333,52 @@
     "low_count":false
   },
   {
-    "date":1795737600000,
+    "date":"2026-11-27",
     "country":"GLOBAL",
     "continent":"Global",
     "category":"other",
     "source":"cisa_kev",
-    "count":3,
+    "count":null,
     "low_count":true
   },
   {
-    "date":1795996800000,
+    "date":"2026-11-30",
     "country":"GLOBAL",
     "continent":"Global",
     "category":"other",
     "source":"cisa_kev",
-    "count":2,
+    "count":null,
     "low_count":true
   },
   {
-    "date":1796256000000,
+    "date":"2026-12-03",
     "country":"GLOBAL",
     "continent":"Global",
     "category":"other",
     "source":"cisa_kev",
-    "count":1,
+    "count":null,
     "low_count":true
   },
   {
-    "date":1796342400000,
+    "date":"2026-12-04",
     "country":"GLOBAL",
     "continent":"Global",
     "category":"other",
     "source":"cisa_kev",
-    "count":3,
+    "count":null,
     "low_count":true
   },
   {
-    "date":1796601600000,
+    "date":"2026-12-07",
     "country":"GLOBAL",
     "continent":"Global",
     "category":"other",
     "source":"cisa_kev",
-    "count":1,
+    "count":null,
     "low_count":true
   },
   {
-    "date":1796774400000,
+    "date":"2026-12-09",
     "country":"GLOBAL",
     "continent":"Global",
     "category":"other",
@@ -387,12 +387,12 @@
     "low_count":false
   },
   {
-    "date":1796860800000,
+    "date":"2026-12-10",
     "country":"GLOBAL",
     "continent":"Global",
     "category":"other",
     "source":"cisa_kev",
-    "count":4,
+    "count":null,
     "low_count":true
   }
 ]
