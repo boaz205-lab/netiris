@@ -1,6 +1,4 @@
-// Configuration: Where the JSON files live relative to the dashboard page
-// In MkDocs, if dashboard.md builds to dashboard/index.html, '../' goes up one level.
-const DATA_BASE = '../data/public/'; 
+import { DATA_BASE } from './config.js';
 
 // Global state to hold the fetched data
 let loadedData = {
