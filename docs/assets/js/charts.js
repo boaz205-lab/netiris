@@ -38,11 +38,11 @@ function getThemeColors() {
 
 // Main Draw Function
 export function drawCharts(filteredData) {
-    if (!filteredData || filteredData.length === 0) return;
+    const data = Array.isArray(filteredData) ? filteredData : [];
 
     const themeColors = getThemeColors();
-    const categoryData = aggregateBy(filteredData, 'category');
-    const countryData = aggregateBy(filteredData, 'country');
+    const categoryData = aggregateBy(data, 'category');
+    const countryData = aggregateBy(data, 'country');
 
     // --- 1. Category Bar Chart ---
     const ctxCategory = document.getElementById('chart-category');
