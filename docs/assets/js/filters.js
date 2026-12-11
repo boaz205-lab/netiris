@@ -1,7 +1,7 @@
 //global state object to hold the user's current choices
 //this replaces the need for server-side routing for filters
 let currentFilters = {
-    region: 'Africa',
+    region: 'all',
     country: 'all',
     category: 'all',
     timeRange: '90d'
@@ -18,20 +18,20 @@ export function initFilters() {
         regionSelect.addEventListener('change', (e) => {
             currentFilters.region = e.target.value;
             currentFilters.country = 'all'; // Reset country when region changes
-            window.dispatchEvent(new Event('filtersChanged'));
+            window.dispatchEvent(new Event('netiris-filters-changed'));
         });
     }
     if (categorySelect) {
         categorySelect.addEventListener('change', (e) => {
             currentFilters.category = e.target.value;
-            window.dispatchEvent(new Event('filtersChanged'));
+            window.dispatchEvent(new Event('netiris-filters-changed'));
         });
     }
 
     if (timeSelect) {
         timeSelect.addEventListener('change', (e) => {
             currentFilters.timeRange = e.target.value;
-            window.dispatchEvent(new Event('filtersChanged'));
+            window.dispatchEvent(new Event('netiris-filters-changed'));
         });
     }
 }
