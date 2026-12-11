@@ -1,8 +1,9 @@
 sources:
   - name: abusech_urlhaus
-    enabled: true
+    enabled: false
     type: csv
     url: "https://urlhaus.abuse.ch/downloads/csv_recent/"
+    note: "Not yet included in the active pipeline."
     
   - name: cisa_kev
     enabled: true
