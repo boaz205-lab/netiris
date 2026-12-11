@@ -1,6 +1,6 @@
 # Privacy Policy
 
-Last updated: November 2026
+Last updated: December 2026
 
 NetIris is built with privacy in mind. This page explains plainly what information is collected when you visit this website.
 
@@ -29,7 +29,7 @@ The threat data shown on our Dashboard is strictly aggregated.
 
 - We never publish raw IP addresses, URLs, or file hashes.
 - We never publish data that can identify a specific individual or a specific victim's device.
-- If a specific country or category has very few recorded events, we mark it as "low count" to prevent anyone from being identified through the data.
+- If an aggregate has fewer events than the configured minimum threshold, the public data marks it as "low count" and withholds its exact count. These suppressed rows are not included in the dashboard charts or map markers.
 
 ### Changes to this policy
 
