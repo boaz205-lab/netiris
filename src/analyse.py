@@ -1,32 +1,37 @@
 import pandas as pd
 import os
+import json
 from datetime import datetime, timedelta
-from config import HISTORY_DATA_DIR, PUBLIC_DATA_DIR, MAX_HISTORY_DAYS, PUBLIC_FIELDS_ALLOWED
+
+# Import your config variables
+from config import (
+    HISTORY_DATA_DIR, PUBLIC_DATA_DIR, MAX_HISTORY_DAYS, 
+    PUBLIC_FIELDS_ALLOWED, MIN_COUNT_TO_SHOW
+)
 
 def update_rolling_history(today_aggregate_df):
-    #reads old history, appends today data, trims to 90 days and saves
-
+    #Reads old history, appends today's data, trims to 90 days, and saves.
     history_file = os.path.join(HISTORY_DATA_DIR, "rolling_90_days.csv")
 
-    #load history
+    # 1. Load existing history if it exists
     if os.path.exists(history_file):
         history_df = pd.read_csv(history_file)
     else:
-        #create empty data frame
+        # Create an empty DataFrame with the correct columns
         history_df = pd.DataFrame(columns=today_aggregate_df.columns)
 
-    #append today data
-    history_df = pd.concat([history_df, today_aggregate_df], ignore_index=True)
+    # 2. Append today's new aggregates
+    combined_df = pd.concat([history_df, today_aggregate_df], ignore_index=True)
 
-    #remove duplicates
-    combined_df = history_df.drop_duplicates()
+    # 3. Remove exact duplicates
+    combined_df = combined_df.drop_duplicates()
 
-    #drop data older than MAX_HISTORY_DAYS
+    # 4. Drop data older than MAX_HISTORY_DAYS (90 days)
     cutoff_date = datetime.utcnow() - timedelta(days=MAX_HISTORY_DAYS)
     combined_df['date'] = pd.to_datetime(combined_df['date'])
     history_df_filtered = combined_df[combined_df['date'] >= cutoff_date]
 
-    #save updated history
+    # 5. Save the updated history back to the CSV
     os.makedirs(HISTORY_DATA_DIR, exist_ok=True)
     history_df_filtered.to_csv(history_file, index=False)
     print(f"History updated. Total rows: {len(history_df_filtered)}")
@@ -34,15 +39,46 @@ def update_rolling_history(today_aggregate_df):
     return history_df_filtered
 
 def generate_public_cube(history_df):
-    #generates cube.json for website from 90 day history
-    #filter columns to only those allowed in public files
+    """
+    Generates the cube.json for the website from the 90-day history.
+    STRICTLY enforces PUBLIC_FIELDS_ALLOWED.
+    """
+    # 1. Filter columns to ONLY those allowed in public files
     safe_columns = [col for col in history_df.columns if col in PUBLIC_FIELDS_ALLOWED]
-    public_df = history_df[safe_columns]
+    public_df = history_df[safe_columns].copy() # <-- FIXED: use .copy() to avoid warnings
 
-    #ensure public data dir
+    # 2. Add the 'low_count' flag for the map
+    # If the count is less than MIN_COUNT_TO_SHOW, mark it as True
+    public_df['low_count'] = public_df['count'] < MIN_COUNT_TO_SHOW
+
+    # 3. Ensure the public directory exists
     os.makedirs(PUBLIC_DATA_DIR, exist_ok=True)
 
-    #save as JSON
+    # 4. Save as JSON
     output_path = os.path.join(PUBLIC_DATA_DIR, "cube.json")
-    public_cube.to_json(output_path, orient='records', indent=2)
+    public_df.to_json(output_path, orient='records', indent=2) # <-- FIXED: use public_df
     print(f"Public cube saved to {output_path}")
+
+def generate_summary(history_df):
+    """
+    Generates the summary.json with headline numbers and config values.
+    This fixes the dashboard 'Loading...' bug by providing min_count_to_show.
+    """
+    total_events = int(history_df['count'].sum()) if 'count' in history_df.columns else 0
+    generated_at = datetime.utcnow().isoformat()
+    
+    summary = {
+        "total_events": total_events,
+        "generated_at": generated_at,
+        "stale_after_hours": 24, # You can load this from config if you want
+        "min_count_to_show": MIN_COUNT_TO_SHOW, # <-- CRITICAL: Passes the value to JS
+        "schema_version": 2 
+    }
+    
+    os.makedirs(PUBLIC_DATA_DIR, exist_ok=True)
+    output_path = os.path.join(PUBLIC_DATA_DIR, "summary.json")
+    
+    with open(output_path, 'w') as f:
+        json.dump(summary, f, indent=2)
+        
+    print(f"Summary saved to {output_path}")
