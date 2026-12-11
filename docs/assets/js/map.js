@@ -1,7 +1,4 @@
-import { MIN_COUNT_TO_SHOW } from './config.js'; // Assuming you export this from a config file, or hardcode it as 5
-
 // 1. Map Configuration & Centroids
-// A subset of African country centroids. Expand this list using your config/african_countries.csv data!
 const AFRICA_CENTROIDS = {
     'KE': { lat: -0.0236, lng: 37.9062, name: 'Kenya' },
     'NG': { lat: 9.0820, lng: 8.6753, name: 'Nigeria' },
@@ -60,7 +57,6 @@ const AFRICA_CENTROIDS = {
 };
 
 // 2. Initialize Leaflet Map
-// Centered on Africa, zoom level 3 shows the whole continent well on mobile and desktop
 const map = L.map('map-container', {
     center: [2, 20], 
     zoom: 3,
@@ -81,17 +77,14 @@ const darkTiles = L.tileLayer('https://{s}.basemaps.cartocdn.com/dark_all/{z}/{x
     maxZoom: 19
 });
 
-// Add default (light) tiles
 let currentTileLayer = lightTiles.addTo(map);
 
-// 4. Theme Observer (Swaps tiles when MkDocs toggles dark mode)
+// 4. Theme Observer
 const htmlElement = document.documentElement;
 const themeObserver = new MutationObserver((mutations) => {
     mutations.forEach((mutation) => {
         if (mutation.attributeName === 'data-md-color-scheme') {
             const isDark = htmlElement.getAttribute('data-md-color-scheme') === 'slate';
-            
-            // Remove old layer, add new one
             map.removeLayer(currentTileLayer);
             currentTileLayer = isDark ? darkTiles : lightTiles;
             currentTileLayer.addTo(map);
@@ -100,8 +93,8 @@ const themeObserver = new MutationObserver((mutations) => {
 });
 themeObserver.observe(htmlElement, { attributes: true });
 
-// 5. Main Draw Function
-export function drawMap(filteredData) {
+// 5. Main Draw Function (The ONLY one)
+export function drawMap(filteredData, minCount = 5) {
     // Clear existing markers (keep the base tile layer)
     map.eachLayer((layer) => {
         if (layer !== currentTileLayer) {
@@ -126,12 +119,9 @@ export function drawMap(filteredData) {
         const count = countryTotals[countryCode];
 
         if (coords) {
-            // Scale radius: minimum 5px, maximum 25px based on count
             const radius = Math.min(Math.max(count / 5, 5), 25);
-            
-            // Check if it's a "low count" based on your Variables Reference
-            const isLowCount = count < MIN_COUNT_TO_SHOW;
-            const fillColor = isLowCount ? '#C8996B' : '#85573A'; // Lighter accent for low counts
+            const isLowCount = count < minCount;
+            const fillColor = isLowCount ? '#C8996B' : '#85573A';
 
             L.circleMarker([coords.lat, coords.lng], {
                 radius: radius,
@@ -144,7 +134,7 @@ export function drawMap(filteredData) {
             .addTo(map)
             .bindPopup(`
                 <b>${coords.name} (${countryCode})</b><br>
-                Events: ${count} ${isLowCount ? '<br><i>(Low count - may not indicate a trend)</i>' : ''}
+                Events: ${count} ${isLowCount ? '<br><i>(Low count)</i>' : ''}
             `);
         }
     });
