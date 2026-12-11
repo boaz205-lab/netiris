@@ -4,16 +4,16 @@ hide:
   - toc
 ---
 
-# Africa Cyber Threat Dashboard
+# Cyber Threat Dashboard
 
 *Data is aggregated and updated every few hours. This is not a live feed.*
 
-The dashboard below shows aggregated cyber threat events targeting or originating from the African region. It is designed to help students, researchers, and small business owners understand the digital threat landscape.
+The dashboard summarizes aggregated events from public cyber threat feeds. Use the region filter to focus on Africa or another region. Some sources report global events without a country location; these remain labeled as global rather than being assigned to a specific country.
 
 !!! note "Understanding this data"
-    * **Source IP Location:** The map shows the geolocated origin of the traffic. Due to proxies, botnets, and compromised devices, this is **not** necessarily the physical location of the attacker.
+    * **Source IP Location:** The map groups geolocated IP events at country centroids; it does not show precise IP locations. Due to proxies, botnets, and compromised devices, this is **not** necessarily the physical location of the attacker. Global records without country-level location are not shown on the map.
     * **Coverage:** African data coverage may be thinner than other regions due to fewer local reporting sensors. A lack of data does not mean a lack of threats.
-    * **Aggregation:** We never publish raw IP addresses, URLs, or file hashes. Counts below our minimum threshold are marked as "low count" to prevent identifying specific victims.
+    * **Aggregation:** We never publish raw IP addresses, URLs, or file hashes. Exact counts below the minimum threshold are withheld from the public data and omitted from charts and map markers.
 
 ---
 
@@ -33,6 +33,7 @@ The dashboard below shows aggregated cyber threat events targeting or originatin
         <span id="stat-updated" style="font-size: 1rem;">Loading...</span>
     </div>
 </div>
+<p id="charts-empty-state" role="status" hidden>No chart values meet the public count threshold for this selection.</p>
 
 ---
 
@@ -42,8 +43,8 @@ The dashboard below shows aggregated cyber threat events targeting or originatin
     <div>
         <label for="filter-region" style="font-weight: bold; display: block; margin-bottom: 0.25rem;">Region</label>
         <select id="filter-region" aria-label="Filter by region">
-            <option value="all">All Regions</option>
-            <option value="Africa" selected>Africa</option>
+            <option value="all" selected>All Regions</option>
+            <option value="Africa">Africa</option>
             <option value="Europe">Europe</option>
             <option value="Asia">Asia</option>
             <option value="North America">North America</option>
@@ -78,8 +79,9 @@ The dashboard below shows aggregated cyber threat events targeting or originatin
 ## Threat Map
 
 <div id="map-container" style="height: 450px; width: 100%; border-radius: 8px; overflow: hidden; margin-bottom: 1rem;"></div>
+<p id="map-empty-state" role="status" hidden>No country-level locations meet the public count threshold for this selection.</p>
 <p style="font-size: 0.8rem; color: var(--md-default-fg-color--light);">
-    <em>Map tiles: &copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors &copy; <a href="https://carto.com/attributions">CARTO</a>. Circles represent aggregated event counts by country.</em>
+    <em>Map tiles: &copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors &copy; <a href="https://carto.com/attributions">CARTO</a>. Circles represent aggregated event counts at country centroids.</em>
 </p>
 
 ---
@@ -108,7 +110,7 @@ The dashboard below shows aggregated cyber threat events targeting or originatin
 !!! warning "What this data cannot tell you"
     This dashboard aggregates data from public threat feeds. It does not represent the total volume of cybercrime in Africa. Many attacks, especially targeted mobile money fraud and local social engineering, are never reported to international feeds.
 
-The data powering this dashboard is sourced from verified, public threat intelligence providers. For a full list of sources, their licenses, and how we process their data, please visit the [About & Sources page](../about/).
+The data powering this dashboard is sourced from public threat intelligence providers. For source details, licenses, and processing notes, visit the [About & Sources page](about.md).
 
 ---
 
@@ -123,15 +125,20 @@ The data powering this dashboard is sourced from verified, public threat intelli
     // Helper to update the headline numbers
     function updateSummary(summary, filteredData) {
         if (summary) {
-            document.getElementById('stat-total').textContent = summary.total_events ? summary.total_events.toLocaleString() : 'N/A';
+            document.getElementById('stat-total').textContent = Number.isFinite(summary.total_events) ? summary.total_events.toLocaleString() : 'N/A';
             document.getElementById('stat-updated').textContent = new Date(summary.generated_at).toLocaleDateString();
         }
         // Calculate top category from filtered data
-        if (filteredData && filteredData.length > 0) {
+        const publishableData = (filteredData || []).filter(row =>
+            !row.low_count && Number.isFinite(row.count)
+        );
+        if (publishableData.length > 0) {
             const cats = {};
-            filteredData.forEach(row => { cats[row.category] = (cats[row.category] || 0) + row.count; });
+            publishableData.forEach(row => { cats[row.category] = (cats[row.category] || 0) + row.count; });
             const topCat = Object.keys(cats).reduce((a, b) => cats[a] > cats[b] ? a : b);
             document.getElementById('stat-top-cat').textContent = topCat || 'N/A';
+        } else {
+            document.getElementById('stat-top-cat').textContent = 'N/A';
         }
     }
 
