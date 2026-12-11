@@ -1,15 +1,8 @@
+import { CATEGORY_COLORS } from './config.js';
+
 // Store chart instances so we can destroy them before redrawing
 let categoryChartInstance = null;
 let countryChartInstance = null;
-
-// NetIris Category Colors (Map your exact categories to these colors)
-const CATEGORY_COLORS = {
-    'malware distribution': '#85573A',
-    'phishing': '#5A3A24',
-    'exploited vulnerability': '#C8996B',
-    'botnet command server': '#4A2E1C',
-    'other': '#EBD9C3'
-};
 
 // Helper function to aggregate data by a specific key
 function aggregateBy(data, key) {
