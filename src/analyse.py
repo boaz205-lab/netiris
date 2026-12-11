@@ -9,6 +9,32 @@ from config import (
     PUBLIC_FIELDS_ALLOWED, MIN_COUNT_TO_SHOW
 )
 
+def aggregate_daily_counts(df):
+    """
+    Groups events by Date, Country, Continent, Category, Source and counts them.
+    Returns a DataFrame ready for rolling history.
+    """
+    if df.empty:
+        return pd.DataFrame(columns=['date', 'country', 'continent', 'category', 'source', 'count'])
+
+    # 1. Extract Date from Timestamp (YYYY-MM-DD)
+    df['date'] = pd.to_datetime(df['timestamp']).dt.strftime('%Y-%m-%d')
+    
+    # 2. Group and Count
+    aggregated = df.groupby(['date', 'src_country', 'src_continent', 'category', 'source']).size().reset_index(name='count')
+    
+    # 3. Rename columns to match HISTORY/CUBE expectations
+    aggregated.rename(columns={
+        'src_country': 'country',
+        'src_continent': 'continent'
+    }, inplace=True)
+    
+    # 4. Ensure all required columns exist (fill NaNs with 'Unknown' or 'Global' if needed)
+    aggregated['country'] = aggregated['country'].fillna('UNKNOWN')
+    aggregated['continent'] = aggregated['continent'].fillna('UNKNOWN')
+    
+    return aggregated[['date', 'country', 'continent', 'category', 'source', 'count']]
+
 def update_rolling_history(today_aggregate_df):
     #Reads old history, appends today's data, trims to 90 days, and saves.
     history_file = os.path.join(HISTORY_DATA_DIR, "rolling_90_days.csv")
@@ -47,9 +73,10 @@ def generate_public_cube(history_df):
     safe_columns = [col for col in history_df.columns if col in PUBLIC_FIELDS_ALLOWED]
     public_df = history_df[safe_columns].copy() # <-- FIXED: use .copy() to avoid warnings
 
-    # 2. Add the 'low_count' flag for the map
-    # If the count is less than MIN_COUNT_TO_SHOW, mark it as True
+    # Keep the low-count indicator but omit the exact value from public data.
+    public_df['count'] = pd.to_numeric(public_df['count'], errors='raise').astype('Int64')
     public_df['low_count'] = public_df['count'] < MIN_COUNT_TO_SHOW
+    public_df.loc[public_df['low_count'], 'count'] = pd.NA
 
     # 3. Ensure the public directory exists
     os.makedirs(PUBLIC_DATA_DIR, exist_ok=True)
