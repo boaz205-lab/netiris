@@ -31,7 +31,9 @@ def normalize_and_clean(combined_df):
     # 3. Map Categories (The "Category Map" logic)
     # If a source label isn't in CATEGORY_MAP, it becomes 'other'
     df['category'] = df['category'].map(
-        lambda x: CATEGORY_MAP.get(x, 'other') if pd.notna(x) else 'other'
+        lambda x: CATEGORY_MAP.get(
+            str(x).strip().lower().replace('_', ' '), 'other'
+        ) if pd.notna(x) else 'other'
     )
     
     # Log how many were mapped to 'other' so you can update categories.csv later
