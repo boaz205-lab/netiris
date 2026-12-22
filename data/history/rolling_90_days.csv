@@ -73,7 +73,7 @@ date,country,continent,category,source,count
 2026-11-27,GLOBAL,Global,exploited vulnerability,cisa_kev,3
 2026-11-30,GLOBAL,Global,exploited vulnerability,cisa_kev,2
 2026-12-03,GLOBAL,Global,exploited vulnerability,cisa_kev,1
-2026-12-04,GLOBAL,Global,exploited vulnerability,cisa_kev,3
+2026-12-04,GLOBAL,Global,exploited vulnerability,cisa_kev,1
 2026-12-07,GLOBAL,Global,exploited vulnerability,cisa_kev,1
 2026-12-09,GLOBAL,Global,exploited vulnerability,cisa_kev,6
 2026-12-10,GLOBAL,Global,exploited vulnerability,cisa_kev,4
@@ -81,5 +81,4 @@ date,country,continent,category,source,count
 2026-12-15,GLOBAL,Global,exploited vulnerability,cisa_kev,2
 2026-12-16,GLOBAL,Global,exploited vulnerability,cisa_kev,22
 2026-12-17,GLOBAL,Global,exploited vulnerability,cisa_kev,3
-2026-12-04,GLOBAL,Global,exploited vulnerability,cisa_kev,1
 2026-12-18,GLOBAL,Global,exploited vulnerability,cisa_kev,10
