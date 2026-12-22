@@ -36,7 +36,7 @@ def aggregate_daily_counts(df):
     return aggregated[['date', 'country', 'continent', 'category', 'source', 'count']]
 
 def update_rolling_history(today_aggregate_df):
-    #Reads old history, appends today's data, trims to 90 days, and saves.
+    # Reads old history, upserts today's aggregates, trims to 90 days, and saves.
     history_file = os.path.join(HISTORY_DATA_DIR, "rolling_90_days.csv")
 
     # 1. Load existing history if it exists
@@ -46,15 +46,14 @@ def update_rolling_history(today_aggregate_df):
         # Create an empty DataFrame with the correct columns
         history_df = pd.DataFrame(columns=today_aggregate_df.columns)
 
-    # 2. Append today's new aggregates
+    # 2. Upsert by aggregate dimensions so reruns replace counts instead of adding them.
     combined_df = pd.concat([history_df, today_aggregate_df], ignore_index=True)
-
-    # 3. Remove exact duplicates
-    combined_df = combined_df.drop_duplicates()
+    aggregate_keys = ['date', 'country', 'continent', 'category', 'source']
+    combined_df['date'] = pd.to_datetime(combined_df['date'], errors='raise').dt.normalize()
+    combined_df = combined_df.drop_duplicates(subset=aggregate_keys, keep='last')
 
     # 4. Drop data older than MAX_HISTORY_DAYS (90 days)
     cutoff_date = datetime.utcnow() - timedelta(days=MAX_HISTORY_DAYS)
-    combined_df['date'] = pd.to_datetime(combined_df['date'])
     history_df_filtered = combined_df[combined_df['date'] >= cutoff_date]
 
     # 5. Save the updated history back to the CSV
