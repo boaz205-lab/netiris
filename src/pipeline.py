@@ -1,11 +1,8 @@
 import sys
 import os
 import logging
-import analyse
 import pandas as pd
-from visualize import DashboardVisualizer
 from datetime import datetime, timezone
-from ingest import abusech, cisa_kev, malwarebazaar
 
 # Add src directory to path so imports work when running from root
 sys.path.append(os.path.dirname(os.path.abspath(__file__)))
@@ -49,11 +46,7 @@ def run_pipeline():
         # 2. Fetch MalwareBazaar (Requires Auth Key from .env)
         raw_mb_df = malwarebazaar.fetch_and_normalize() 
 
-        # 3. Fetch URLhaus
-        raw_urlhaus_df = abusech.fetch_and_normalize()
-
         # Combine ALL sources
-        all_dfs = [df for df in [raw_cisa_df, raw_mb_df, raw_urlhaus_df] if not df.empty]
         combined_raw_df = pd.concat([raw_cisa_df, raw_mb_df], ignore_index=True)
         
         run_report['fetched']['cisa_kev'] = len(raw_cisa_df)
@@ -96,12 +89,6 @@ def run_pipeline():
         
         #  Generate Summary (Headline numbers -> summary.json)
         analyse.generate_summary(history_df)
-
-        # NEW: Generate matplotlib charts
-        print("\n Generating visualization charts...")
-        visualizer = DashboardVisualizer()
-        chart_files = visualizer.generate_all_charts(history_df
-        )
         
         run_report['aggregated'] = len(history_df)
         logging.info(f"History updated. Total historical rows: {run_report['aggregated']}")
