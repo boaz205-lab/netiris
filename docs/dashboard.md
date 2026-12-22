@@ -21,7 +21,7 @@ The dashboard summarizes aggregated events from public cyber threat feeds. Use t
 
 <div id="summary-container" class="summary-grid" style="display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 1rem; margin-bottom: 2rem;">
     <div class="md-typeset" style="padding: 1rem; background: var(--md-code-bg-color); border-radius: 4px;">
-        <strong>Total Events (90d)</strong><br>
+        <strong>Events in selection</strong><br>
         <span id="stat-total" style="font-size: 1.5rem; font-weight: bold;">Loading...</span>
     </div>
     <div class="md-typeset" style="padding: 1rem; background: var(--md-code-bg-color); border-radius: 4px;">
@@ -125,13 +125,20 @@ The data powering this dashboard is sourced from public threat intelligence prov
     // Helper to update the headline numbers
     function updateSummary(summary, filteredData) {
         if (summary) {
-            document.getElementById('stat-total').textContent = Number.isFinite(summary.total_events) ? summary.total_events.toLocaleString() : 'N/A';
             document.getElementById('stat-updated').textContent = new Date(summary.generated_at).toLocaleDateString();
         }
         // Calculate top category from filtered data
         const publishableData = (filteredData || []).filter(row =>
             !row.low_count && Number.isFinite(row.count)
         );
+        const visibleTotal = publishableData.reduce((total, row) => total + row.count, 0);
+        const hasSuppressedCounts = (filteredData || []).some(row => row.low_count);
+        let totalLabel = visibleTotal.toLocaleString();
+        if (hasSuppressedCounts) {
+            totalLabel = visibleTotal > 0 ? `At least ${totalLabel}` : 'Below threshold';
+        }
+        document.getElementById('stat-total').textContent = totalLabel;
+
         if (publishableData.length > 0) {
             const cats = {};
             publishableData.forEach(row => { cats[row.category] = (cats[row.category] || 0) + row.count; });
