@@ -54,7 +54,7 @@ def run_pipeline():
 
         # Combine ALL sources
         all_dfs = [df for df in [raw_cisa_df, raw_mb_df, raw_urlhaus_df] if not df.empty]
-        combined_raw_df = pd.concat([raw_cisa_df, raw_mb_df], ignore_index=True)
+        combined_raw_df = pd.concat(all_dfs, ignore_index=True) if all_dfs else pd.DataFrame()
         
         run_report['fetched']['cisa_kev'] = len(raw_cisa_df)
         run_report['fetched']['malwarebazaar'] = len(raw_mb_df)
