@@ -1,52 +1,62 @@
 import pandas as pd
 import requests
-from config import REQUEST_TIMEOUT_SEC, RAW_DATA_DIR, USER_AGENT
-import os
-from datetime import datetime
+import logging
+from config import REQUEST_TIMEOUT_SEC, USER_AGENT, ABUSECH_AUTH_KEY
+
 
 def fetch_and_normalize():
     """
-    Fetches URLhaus CSV and returns a standardized DataFrame.
+    Fetches recent URLhaus malware URLs via the official v2 export API.
+    Auth key is required and embedded in the path (same abuse.ch key as MalwareBazaar).
+    Returns a standardized DataFrame matching EVENT_COLUMNS.
     """
-    url = "https://urlhaus.abuse.ch/downloads/csv/"
-    
+    if not ABUSECH_AUTH_KEY:
+        logging.warning("URLhaus skipped: ABUSECH_AUTH_KEY not set.")
+        return pd.DataFrame()
+
+    # JSON export (self-describing; avoids header ambiguity of CSV).
+    url = f"https://urlhaus-api.abuse.ch/v2/files/exports/{ABUSECH_AUTH_KEY}/recent.csv"
+
     try:
+        logging.info("Fetching URLhaus data (v2 export, JSON)...")
         response = requests.get(url, headers={'User-Agent': USER_AGENT}, timeout=REQUEST_TIMEOUT_SEC)
         response.raise_for_status()
-        
-        # Save raw data (optional, good for debugging)
-        os.makedirs(RAW_DATA_DIR, exist_ok=True)
-        raw_path = os.path.join(RAW_DATA_DIR, f"urlhaus_{datetime.utcnow().strftime('%Y%m%d')}.csv")
-        with open(raw_path, 'w') as f:
-            f.write(response.text)
-            
-        # Parse CSV directly into Pandas
-        # URLhaus CSV format: id, dateadded, lastmodified, threat, source, classification, takedown_request, hash, url, host, http_response_code, ip_address, asn, cn
-        df = pd.read_csv(raw_path, header=None, names=[
-            'id', 'dateadded', 'lastmodified', 'threat', 'source', 
-            'classification', 'takedown_request', 'hash', 'url', 
-            'host', 'http_response_code', 'ip_address', 'asn', 'cn'
-        ])
-        
-        # Normalize to EVENT_COLUMNS contract
+        payload = response.json()
+
+        # Tolerate a few plausible wrapper shapes without hard-coding one.
+        items = (
+            payload if isinstance(payload, list)
+            else payload.get('data') or payload.get('urls') or payload.get('results') or []
+        )
+
         records = []
-        for _, row in df.iterrows():
-            # Only process rows with valid IPs
-            if pd.isna(row['ip_address']) or row['ip_address'] == '':
+        for entry in items:
+            if not isinstance(entry, dict):
                 continue
-                
+            ip_address = entry.get('ip_address') or entry.get('ip')
+            if not ip_address:
+                continue  # need an IP for geolocation
+
+            timestamp = (
+                entry.get('dateadded') or entry.get('date_added')
+                or entry.get('timestamp') or entry.get('created_at') or ''
+            )
+            threat = entry.get('threat') or entry.get('classification') or 'malware distribution'
+
             records.append({
-                'timestamp': row['dateadded'],
+                'timestamp': timestamp,
                 'source': 'urlhaus',
                 'indicator_type': 'ip',
-                'indicator_value': row['ip_address'],
-                'category': 'malware distribution', # Map URLhaus threats to NetIris category
-                'severity': 'medium', # Default severity
-                'raw_ref': row['url'] # Keep URL for internal reference only (never published)
+                'indicator_value': ip_address,
+                'category': 'malware distribution',  # keep stable for CATEGORY_MAP
+                'severity': 'high',
+                'raw_ref': entry.get('url', ''),
             })
-            
-        return pd.DataFrame(records)
+
+        df = pd.DataFrame(records)
+        logging.info(f"Fetched {len(df)} URLhaus entries with IPs.")
+        return df
 
     except Exception as e:
-        print(f"Error fetching URLhaus: {e}")
+        logging.error(f"Error fetching URLhaus: {e}")
         return pd.DataFrame()

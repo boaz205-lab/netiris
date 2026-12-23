@@ -6,12 +6,9 @@ import pandas as pd
 from visualize import DashboardVisualizer
 from datetime import datetime, timezone
 from ingest import abusech, cisa_kev, malwarebazaar
-
 # Add src directory to path so imports work when running from root
 sys.path.append(os.path.dirname(os.path.abspath(__file__)))
-
 import config
-from ingest import abusech, cisa_kev, malwarebazaar # Import your fetchers
 import normalize
 import geo
 import analyse
@@ -24,7 +21,7 @@ logging.basicConfig(
 
 def run_pipeline():
     pipeline_started_at = datetime.now(timezone.utc)
-    logging.info(f"=== PIPELINE STARTED at {pipeline_started_at} ===")
+    logging.info(f"PIPELINE STARTED at {pipeline_started_at} ===")
     
     run_report = {
         'fetched': {},
@@ -54,10 +51,11 @@ def run_pipeline():
 
         # Combine ALL sources
         all_dfs = [df for df in [raw_cisa_df, raw_mb_df, raw_urlhaus_df] if not df.empty]
-        combined_raw_df = pd.concat(all_dfs, ignore_index=True) if all_dfs else pd.DataFrame()
+        combined_raw_df = pd.concat([raw_cisa_df, raw_mb_df], ignore_index=True)
         
         run_report['fetched']['cisa_kev'] = len(raw_cisa_df)
         run_report['fetched']['malwarebazaar'] = len(raw_mb_df)
+        run_report['fetched']['urlhaus'] = len(raw_urlhaus_df)
         logging.info(f"Fetched total rows: {len(combined_raw_df)}")
         
         if combined_raw_df.empty:
@@ -98,7 +96,7 @@ def run_pipeline():
         analyse.generate_summary(history_df)
 
         # NEW: Generate matplotlib charts
-        print("\n Generating visualization charts...")
+        logging.info("\n Generating visualization charts...")
         visualizer = DashboardVisualizer()
         chart_files = visualizer.generate_all_charts(history_df
         )
@@ -112,7 +110,7 @@ def run_pipeline():
         logging.info(f"Run Report: {run_report}")
 
     except Exception as e:
-        logging.exception(f"*!!! PIPELINE FAILED: {e}", exc_info=True)
+        logging.exception(f"* PIPELINE FAILED: {e}", exc_info=True)
         logging.error("Old public files in docs/data/public/ have been left unchanged.")
         sys.exit(1)
 
