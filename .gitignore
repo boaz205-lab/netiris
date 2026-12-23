@@ -22,3 +22,13 @@ build/
 dist/
 *.egg-info/
 src/test_sources.py
+
+
+# Generated chart images
+docs/data/public/charts/*.png
+
+# Other generated data 
+docs/data/public/cube.json
+docs/data/public/summary.json
+data/history/rolling_90_days.csv
+data/processed/cleaned_events.csv

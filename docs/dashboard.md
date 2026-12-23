@@ -105,6 +105,34 @@ The dashboard summarizes aggregated events from public cyber threat feeds. Use t
 
 ---
 
+## 📊 Visual Analytics
+
+### Daily Threat Trends
+
+![Daily Threat Events](data/public/charts/time_series.png)
+
+### Top Affected Countries
+
+![Top Countries](data/public/charts/top_countries.png)
+
+### Threat Categories
+
+![Categories](data/public/charts/category_distribution.png)
+
+### Data Sources Comparison
+
+![Sources](data/public/charts/source_comparison.png)
+
+### Country vs Category Heatmap
+
+![Heatmap](data/public/charts/country_category_heatmap.png)
+
+### Weekly Activity
+
+![Weekly](data/public/charts/weekly_trend.png)
+
+---
+
 ## Data Sources and Limitations
 
 !!! warning "What this data cannot tell you"
