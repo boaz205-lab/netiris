@@ -39,7 +39,10 @@ jobs:
               env:
                   ABUSECH_AUTH_KEY: ${{ secrets.ABUSECH_AUTH_KEY }}
               run: python src/pipeline.py
-
+              
+              name: Validate documentation
+                  python -m mkdocs build --strict
+                  
             - name: Persist rolling history
               run: |
                   git config user.name "github-actions[bot]"
