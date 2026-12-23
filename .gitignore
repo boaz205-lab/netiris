@@ -21,3 +21,4 @@ htmlcov/
 build/
 dist/
 *.egg-info/
+src/test_sources.py
