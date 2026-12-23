@@ -83,45 +83,6 @@ dispatch, and every six hours. It requires the `ABUSECH_AUTH_KEY` repository
 secret for authenticated MalwareBazaar requests. Pipeline failures stop that
 deployment rather than publishing an empty replacement snapshot.
 
-## Current limitations
-
-- Public threat feeds are not a complete measure of cybercrime, and coverage
-  for Africa may be limited.
-- CISA KEV is global vulnerability information; it does not identify an
-  attacking IP or country.
-- Geolocation is approximate and is not evidence of an attacker's physical
-  location. The map only plots country codes with configured centroids.
-- MalwareBazaar records without an associated IP can contribute no map
-  location. No location is invented for global or unresolved events.
-- URLhaus ingestion code exists but is not currently included in the active
-  pipeline.
-- The scanner shown as a future idea in earlier project copy is not part of
-  this dashboard release.
-
-## R2 preparation: changes and rationale
-
-- **Added privacy-threshold suppression to public dashboard values.** A
-  `low_count` flag alone exposed the exact small count; suppressing that value
-  makes the implementation match the privacy statement.
-- **Expanded map coverage and clarified map semantics.** Selected major global
-  centroids let supported non-African country records appear without implying
-  precise geolocation.
-- **Centralized dashboard settings** (data path, category colors, threshold,
-  and country centroids) in the frontend configuration module so UI consumers
-  use the same values.
-- **Aligned source documentation with pipeline reality.** CISA KEV and
-  MalwareBazaar are identified as active feeds; URLhaus is explicitly marked
-  inactive until its integration is complete.
-- **Automated data generation and publishing** on the deployment workflow,
-  including scheduled refreshes, rolling-history persistence, automated tests,
-  and strict documentation builds.
-- **Documented the data flow, local setup, and limitations here** so users and
-  contributors can understand what the dashboard measures and how to run it.
-
-These are preparation notes, not a claim that R2 has shipped. Release should
-wait until the privacy and pipeline checks pass and the deployed data feed is
-verified.
-
 ## Read more
 
 - [Visit the NetIris website](https://boaz205-lab.github.io/netiris/)
