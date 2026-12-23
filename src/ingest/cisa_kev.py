@@ -1,21 +1,41 @@
 import requests
+import logging
 import pandas as pd
 from datetime import datetime
 from config import REQUEST_TIMEOUT_SEC, MAX_RETRIES, USER_AGENT
 
 def fetch_cisa_kev():
-    #Fetches the CISA Known Exploited Vulnerabilities JSON.
+    """Fetches the CISA Known Exploited Vulnerabilities JSON with retry logic."""
     url = "https://www.cisa.gov/sites/default/files/feeds/known_exploited_vulnerabilities.json"
     headers = {'User-Agent': USER_AGENT}
     
-    try:
-        response = requests.get(url, headers=headers, timeout=REQUEST_TIMEOUT_SEC)
-        response.raise_for_status()
-        data = response.json()
-        return data.get('vulnerabilities', [])
-    except Exception as e:
-        print(f"Error fetching CISA KEV: {e}")
-        return []
+    # Try up to 3 times with increasing timeout
+    for attempt in range(3):
+        try:
+            timeout = REQUEST_TIMEOUT_SEC * (attempt + 1)  # 10s, 20s, 30s
+            logging.info(f"Fetching CISA KEV (attempt {attempt + 1}/3, timeout={timeout}s)...")
+            
+            response = requests.get(url, headers=headers, timeout=timeout)
+            response.raise_for_status()
+            
+            data = response.json()
+            vulnerabilities = data.get('vulnerabilities', [])
+            logging.info(f"Fetched {len(vulnerabilities)} CISA KEV records.")
+            return vulnerabilities
+            
+        except requests.exceptions.Timeout:
+            logging.warning(f"CISA KEV timeout on attempt {attempt + 1}")
+            if attempt < 2:
+                continue
+            else:
+                logging.error("CISA KEV failed after 3 attempts")
+                return []
+                
+        except Exception as e:
+            logging.error(f"Error fetching CISA KEV: {e}")
+            return []
+    
+    return []
 
 def normalize_cisa_kev(raw_data):
     #Converts raw CISA data into the standard EVENT_COLUMNS format.
