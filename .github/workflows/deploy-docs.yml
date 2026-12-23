@@ -1,6 +1,6 @@
 name: Deploy MkDocs to Github Pages
 
-on: 
+on:
     push:
         branches: [main]
     workflow_dispatch:
@@ -25,24 +25,21 @@ jobs:
               with:
                   python-version: '3.x'
                   cache: 'pip'
-            
+
             - name: Install dependencies
               run: pip install -r requirements.txt
 
             - name: Run tests
               run: python -m unittest discover -s tests -v
 
-            - name: Validate documentation
-              run: python -m mkdocs build --strict
-
             - name: Generate dashboard data
               env:
                   ABUSECH_AUTH_KEY: ${{ secrets.ABUSECH_AUTH_KEY }}
               run: python src/pipeline.py
-              
-              name: Validate documentation
-                  python -m mkdocs build --strict
-                  
+
+            - name: Validate documentation
+              run: python -m mkdocs build --strict
+
             - name: Persist rolling history
               run: |
                   git config user.name "github-actions[bot]"
